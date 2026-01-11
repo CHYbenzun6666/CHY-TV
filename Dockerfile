@@ -1,5 +1,5 @@
 # ---- 第 1 阶段：安装依赖 ----
-FROM node:20-alpine AS deps
+FROM node:20.18.0-alpine AS deps
 
 # 直接安装 pnpm 而不是使用 corepack
 RUN npm install -g pnpm@10.12.4
@@ -13,7 +13,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # ---- 第 2 阶段：构建项目 ----
-FROM node:20-alpine AS builder
+FROM node:20.18.0-alpine AS builder
 # 在 builder 阶段也安装 pnpm，避免复制问题
 RUN npm install -g pnpm@10.12.4
 WORKDIR /app
@@ -36,7 +36,7 @@ RUN sed -i "/const inter = Inter({ subsets: \['latin'] });/a export const dynami
 RUN pnpm run build
 
 # ---- 第 3 阶段：生成运行时镜像 ----
-FROM node:20-alpine AS runner
+FROM node:20.18.0-alpine AS runner
 
 # 创建非 root 用户
 RUN addgroup -g 1001 -S nodejs && adduser -u 1001 -S nextjs -G nodejs
