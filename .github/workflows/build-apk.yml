@@ -1,0 +1,116 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'next.config.js'
+      - 'capacitor.config.ts'
+      - 'android/**'
+
+jobs:
+  build:
+    name: Build APK (${{ github.event.inputs.build_type || 'debug' }})
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 10
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build static site
+        run: pnpm build:static
+
+      - name: Sync to Android
+        run: pnpm android:sync
+
+      - name: Build APK
+        run: |
+          cd android
+          if [ "${{ github.event.inputs.build_type || 'debug' }}" = "release" ]; then
+            # Generate signing key for release build
+            keytool -genkeypair -v -storetype PKCS12 -keyalg RSA \
+              -keysize 2048 -validity 10000 \
+              -keystore release.keystore \
+              -alias chytv-key \
+              -storepass ${{ secrets.KEY_STORE_PASSWORD }} \
+              -keypass ${{ secrets.KEY_PASSWORD }} \
+              -dname "CN=CHY-TV, OU=Development, O=CHY-TV, L=City, ST=State, C=CN" || true
+
+            # Create key.properties if not exists
+            echo "storePassword=${{ secrets.KEY_STORE_PASSWORD }}" > key.properties
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> key.properties
+            echo "keyAlias=chytv-key" >> key.properties
+            echo "storeFile=release.keystore" >> key.properties
+
+            ./gradlew assembleRelease
+            APK_PATH=app/build/outputs/apk/release/app-release.apk
+          else
+            ./gradlew assembleDebug
+            APK_PATH=app/build/outputs/apk/debug/app-debug.apk
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chytv-apk-${{ github.event.inputs.build_type || 'debug' }}
+          path: android/${{ github.event.inputs.build_type || 'debug' == 'release' && 'app/build/outputs/apk/release/app-release.apk' || 'app/build/outputs/apk/debug/app-debug.apk' }}
+          retention-days: 7
+
+      - name: Upload to Release
+        if: github.event.inputs.build_type == 'release' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/app/build/outputs/apk/release/app-release.apk
+          tag_name: v1.0.0-${{ github.run_id }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  notify:
+    name: Notify
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        run: |
+          echo "✅ APK 构建完成！"
+          echo "📱 请在 Actions 页面下载构建产物"

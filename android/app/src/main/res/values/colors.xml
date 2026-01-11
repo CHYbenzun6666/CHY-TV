@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用主题色 -->
+    <color name="primary">#FF0000</color>
+    <color name="primary_dark">#CC0000</color>
+    <color name="primary_variant">#990000</color>
+    <color name="secondary">#FF4444</color>
+    <color name="secondary_variant">#CC3333</color>
+
+    <!-- 背景色 -->
+    <color name="background">#000000</color>
+    <color name="surface">#121212</color>
+    <color name="surface_variant">#1E1E1E</color>
+
+    <!-- 文字颜色 -->
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="on_background">#FFFFFF</color>
+    <color name="on_surface">#FFFFFF</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B3B3B3</color>
+    <color name="text_disabled">#808080</color>
+
+    <!-- 状态栏 -->
+    <color name="status_bar">#000000</color>
+    <color name="navigation_bar">#000000</color>
+
+    <!-- 启动画面背景 -->
+    <color name="splash_background">#000000</color>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CHY-TV</string>
+    <string name="title_activity_main">CHY-TV</string>
+    <string name="package_name">com.chytv.mobile</string>
+    <string name="google_app_id">1:123456789:android:abcdef</string>
+    <string name="google_api_key">AIzaSyB-PQRST-UVWxyz</string>
+    <string name="google_crash_reporting_api_key">AIzaSyB-PQRST-UVWxyz</string>
+
+    <!-- 启动画面 -->
+    <string name="splash_screen">启动中...</string>
+</resources>

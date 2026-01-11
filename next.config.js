@@ -2,22 +2,26 @@
 import withPWA from 'next-pwa'
 
 const nextConfig = {
-  output: 'standalone',
+  // 静态导出模式（用于 Capacitor 打包）
+  output: 'export',
+  
   eslint: {
     ignoreDuringBuilds: true,
   },
+  
   experimental: {
-    ssr: false, // 禁用服务器端渲染
+    ssr: false,
   },
-
+  
   env: {
     PASSWORD: process.env.PASSWORD,
     NEXT_PUBLIC_STORAGE_TYPE: process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage',
     NEXT_PUBLIC_IMAGE_PROXY: process.env.NEXT_PUBLIC_IMAGE_PROXY || '/api/image-proxy?url=',
   },
-
+  
   reactStrictMode: true,
-
+  
+  // 禁用图片优化（静态导出需要）
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -44,7 +48,10 @@ const nextConfig = {
       'movie.douban.com',
     ],
   },
-
+  
+  // 静态导出设置
+  trailingSlash: true,
+  
   webpack(config) {
     // Grab the existing rule that handles SVG imports
     const fileLoaderRule = config.module.rules.find(rule =>
